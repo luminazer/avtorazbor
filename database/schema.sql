@@ -1,0 +1,36 @@
+CREATE DATABASE IF NOT EXISTS avtorazbor
+    CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+USE avtorazbor;
+
+CREATE TABLE IF NOT EXISTS brands (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(80) NOT NULL UNIQUE,
+    search_aliases VARCHAR(160) NOT NULL DEFAULT ''
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS models (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    brand_id INT UNSIGNED NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    search_aliases VARCHAR(160) NOT NULL DEFAULT '',
+    UNIQUE KEY uq_model (brand_id, name),
+    FOREIGN KEY (brand_id) REFERENCES brands(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS modifications (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    model_id INT UNSIGNED NOT NULL,
+    name VARCHAR(120) NOT NULL,
+    UNIQUE KEY uq_modification (model_id, name),
+    FOREIGN KEY (model_id) REFERENCES models(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS parts (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    article VARCHAR(40) NOT NULL UNIQUE,
+    name VARCHAR(160) NOT NULL,
+    price DECIMAL(10,2) NOT NULL CHECK (price >= 0),
+    modification_id INT UNSIGNED NOT NULL,
+    INDEX ix_parts_price (price),
+    FOREIGN KEY (modification_id) REFERENCES modifications(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
